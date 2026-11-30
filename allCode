@@ -4,8 +4,8 @@ Imports Accessibility
 
 Public Class Form1
 #Region "Variables"
-    Const MaxColumn As Integer = 19
-    Const MaxRow As Integer = 19
+    Const MaxColumn As Integer = 10
+    Const MaxRow As Integer = 10
     Dim grid(MaxColumn, MaxRow) As Label
     Dim topGrid(5, 5) As Label
     Dim midGrid(5, 5) As Label
@@ -58,17 +58,19 @@ Public Class Form1
         Dim commaSpot As Integer = sender.tag.indexOf(",")
         Dim thisColumn As Integer = sender.tag.subString(0, commaSpot)
         Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
-
+        haveTetromino = False
+        timeForThreeNew()
         grid(thisColumn, thisRow).BackColor = thisColor
         For i = 0 To 2
             grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
         Next
+
         If checkRow(thisRow) Then
-            Me.Text = "Hello"
-            MsgBox("DONE A ROW")
+            For i = 0 To MaxColumn
+                grid(i, thisRow).BackColor = Color.Black
+            Next
         End If
-        haveTetromino = False
-        timeForThreeNew()
+
     End Sub
     Sub grabTetromino(sender As Object, thisArray As Label(,))
 
@@ -194,9 +196,9 @@ Public Class Form1
             Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
             For i = 0 To 2
                 If thisColumn + xSpots(i) < 0 Or
-                   thisColumn + xSpots(i) > 19 Or
+                   thisColumn + xSpots(i) > MaxColumn Or
                    thisRow + ySpots(i) < 0 Or
-                   thisRow + ySpots(i) > 19 Then
+                   thisRow + ySpots(i) > MaxRow Then
                     Exit For
                 End If
                 grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
@@ -212,9 +214,9 @@ Public Class Form1
             Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
             For i = 0 To 2
                 If thisColumn + xSpots(i) < 0 Or
-                   thisColumn + xSpots(i) > 19 Or
+                   thisColumn + xSpots(i) > MaxColumn Or
                    thisRow + ySpots(i) < 0 Or
-                   thisRow + ySpots(i) > 19 Then
+                   thisRow + ySpots(i) > MaxRow Then
                     Exit For
                 End If
                 grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = Color.Black
