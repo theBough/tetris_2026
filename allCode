@@ -20,7 +20,7 @@ Public Class Form1
 #Region "Game Play"
     Function checkRow(thisRow As Integer)
         For i = 0 To MaxColumn
-            If grid(thisRow, i).BackColor = Color.Black Then
+            If grid(i, thisRow).BackColor = Color.Black Then
                 Return False
             End If
         Next
@@ -63,6 +63,10 @@ Public Class Form1
         For i = 0 To 2
             grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
         Next
+        If checkRow(thisRow) Then
+            Me.Text = "Hello"
+            MsgBox("DONE A ROW")
+        End If
         haveTetromino = False
         timeForThreeNew()
     End Sub
