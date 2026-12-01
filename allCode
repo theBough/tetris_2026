@@ -65,11 +65,22 @@ Public Class Form1
             grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
         Next
 
-        If checkRow(thisRow) Then
-            For i = 0 To MaxColumn
-                grid(i, thisRow).BackColor = Color.Black
-            Next
-        End If
+
+        For j = thisRow - 2 To thisRow + 2
+            'Check that the row is inbounds
+            If j < 0 Then
+                j = 0
+            End If
+            If j > MaxRow Then
+                j = MaxRow
+            End If
+            If checkRow(j) Then
+                For i = 0 To MaxColumn
+                    grid(i, j).BackColor = Color.Black
+                Next
+            End If
+        Next
+
 
     End Sub
     Sub grabTetromino(sender As Object, thisArray As Label(,))
