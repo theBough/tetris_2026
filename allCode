@@ -1,297 +1,50 @@
-Imports System.CodeDom.Compiler
-Imports System.Data.Common
-Imports Accessibility
+Imports Microsoft.VisualBasic.ApplicationServices
+Imports System.Drawing.Text
+Imports System.Runtime.CompilerServices
 
 Public Class Form1
-#Region "Variables"
-    Const MaxColumn As Integer = 10
-    Const MaxRow As Integer = 10
-    Dim grid(MaxColumn, MaxRow) As Label
-    Dim topGrid(5, 5) As Label
-    Dim midGrid(5, 5) As Label
-    Dim bottomGrid(5, 5) As Label
-    Dim xSpots As New List(Of Integer)
-    Dim ySpots As New List(Of Integer)
-    Dim haveTetromino As Boolean = False
-    Dim thisColor As Color = Color.Yellow
-    Dim placedTetromino As Integer = 0
-#End Region
-
-#Region "Game Play"
-    Function checkRow(thisRow As Integer)
-        For i = 0 To MaxColumn
-            If grid(i, thisRow).BackColor = Color.Black Then
-                Return False
-            End If
-        Next
-        Return True
-    End Function
-    Sub timeForThreeNew()
-        placedTetromino += 1
-        If placedTetromino > 2 Then
-            'spawn 3 new tetromino
-            pickRandomTetro(topGrid)
-            pickRandomTetro(midGrid)
-            pickRandomTetro(bottomGrid)
-            placedTetromino = 0
-        End If
+    Dim title As Label
+    Dim wrongSequence As PictureBox
+    Dim randomWord As Button
+    Dim pfc As New PrivateFontCollection
+    Sub makeButton()
+        randomWord = New Button
+        randomWord.Width = 100
+        randomWord.Height = 100
+        randomWord.Top = 400
+        randomWord.Left = 150
+        randomWord.Text = "New Word"
+        Me.Controls.Add(randomWord)
     End Sub
-    Sub pickRandomTetro(ByVal thisGrid As Label(,))
-        Dim rando As New Random
-
-        Select Case rando.Next(1, 6)
-            Case 1
-                'if the random was 1, then we are making 
-                'a "tee" in the top Grid
-                makeTee(2, 2, thisGrid)
-            Case 2
-                makeReverseEl(2, 2, thisGrid)
-            Case 3
-                makeEl(2, 2, thisGrid)
-            Case 4
-                makeEs(2, 2, thisGrid)
-            Case 5
-                makeCube(2, 2, thisGrid)
-        End Select
+    Sub makePicture()
+        wrongSequence = New PictureBox
+        wrongSequence.Width = 100
+        wrongSequence.Height = 100
+        wrongSequence.Top = 100
+        wrongSequence.Left = 100
+        wrongSequence.Image = Image.FromFile("bird1.jpg")
+        wrongSequence.SizeMode = PictureBoxSizeMode.StretchImage
+        Me.Controls.Add(wrongSequence)
     End Sub
-    Sub placeTetromino(sender As Object, e As EventArgs)
-        Dim commaSpot As Integer = sender.tag.indexOf(",")
-        Dim thisColumn As Integer = sender.tag.subString(0, commaSpot)
-        Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
-        haveTetromino = False
-        timeForThreeNew()
-        grid(thisColumn, thisRow).BackColor = thisColor
-        For i = 0 To 2
-            grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
-        Next
-        Dim loopStop As Integer = 0
-        If (thisRow + 2 >= MaxRow) Then
-            loopStop = MaxRow
-        Else
-            loopStop = thisRow + 2
-        End If
-
-        For j = thisRow - 2 To loopStop
-            'Check that the row is inbounds
-            If j < 0 Then
-                j = 0
-            End If
-            If j > MaxRow Then
-                j = MaxRow
-            End If
-            If checkRow(j) Then
-                For i = 0 To MaxColumn
-                    grid(i, j).BackColor = Color.Black
-                Next
-            End If
-        Next
-
-
+    Sub makeTitle()
+        title = New Label
+        title.Top = 20
+        title.Left = 20
+        title.Width = Me.Width
+        title.Height = 50
+        title.Text = "New Game"
+        title.BackColor = Color.FromArgb(167, 201, 87)
+        title.ForeColor = Color.FromArgb(242, 232, 207)
+        pfc.AddFontFile("Mogra-Regular.ttf")
+        title.Font = New Font(pfc.Families(0), 40)
+        Me.Controls.Add(title)
     End Sub
-    Sub grabTetromino(sender As Object, thisArray As Label(,))
-
-        Dim commaSpot As Integer = sender.tag.indexOf(",")
-        Dim thisColumn As Integer = sender.tag.subString(0, commaSpot)
-        Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
-        thisColor = sender.backColor
-        thisArray(thisColumn, thisRow).BackColor = Color.Black
-        xSpots.Clear()
-        ySpots.Clear()
-
-
-        For i = 0 To 5
-            For j = 0 To 5
-                If thisArray(i, j).BackColor = thisColor Then
-                    'We are checking the grid for any square that 
-                    'is the same color as the square we clicked
-                    xSpots.Add(i - thisColumn)
-                    ySpots.Add(j - thisRow)
-                    thisArray(i, j).BackColor = Color.Black
-                End If
-            Next
-        Next
+    Sub startUp()
+        makeTitle()
+        makePicture()
+        makeButton()
     End Sub
-#End Region
-
-#Region "Tetraminos"
-    Sub makeTee(anchorX As Integer, anchorY As Integer, ByVal thisGrid As Label(,))
-        thisGrid(anchorX, anchorY).BackColor = Color.White
-        thisGrid(anchorX - 1, anchorY + 1).BackColor = Color.White
-        thisGrid(anchorX, anchorY + 1).BackColor = Color.White
-        thisGrid(anchorX + 1, anchorY + 1).BackColor = Color.White
-    End Sub
-    Sub makeReverseEl(anchorX As Integer, anchorY As Integer, ByVal thisGrid As Label(,))
-        thisGrid(anchorX, anchorY).BackColor = Color.Red
-        thisGrid(anchorX, anchorY + 1).BackColor = Color.Red
-        thisGrid(anchorX, anchorY + 2).BackColor = Color.Red
-        thisGrid(anchorX - 1, anchorY + 2).BackColor = Color.Red
-    End Sub
-    Sub makeEl(anchorX As Integer, anchorY As Integer, ByVal thisGrid As Label(,))
-        thisGrid(anchorX, anchorY).BackColor = Color.Orange
-        thisGrid(anchorX, anchorY + 1).BackColor = Color.Orange
-        thisGrid(anchorX, anchorY + 2).BackColor = Color.Orange
-        thisGrid(anchorX + 1, anchorY + 2).BackColor = Color.Orange
-    End Sub
-    Sub makeEs(anchorX As Integer, anchorY As Integer, ByVal thisGrid As Label(,))
-        'This will make the 's' shaped tetra
-        'The 's' is going to be Green
-        thisGrid(anchorX, anchorY).BackColor = Color.Green
-        thisGrid(anchorX + 1, anchorY).BackColor = Color.Green
-        thisGrid(anchorX - 1, anchorY + 1).BackColor = Color.Green
-        thisGrid(anchorX, anchorY + 1).BackColor = Color.Green
-    End Sub
-    Sub makeCube(anchorX As Integer, anchorY As Integer, ByVal thisGrid As Label(,))
-        'This will make the cube at the top middle
-        'The cube is going to be pink
-        thisGrid(anchorX, anchorY).BackColor = Color.Pink
-        thisGrid(anchorX + 1, anchorY).BackColor = Color.Pink
-        thisGrid(anchorX, anchorY + 1).BackColor = Color.Pink
-        thisGrid(anchorX + 1, anchorY + 1).BackColor = Color.Pink
-
-    End Sub
-
-#End Region
-#Region "Grids"
-    Public Sub makeBottomGrid()
-        For i = 0 To 5
-            For j = 0 To 5
-                bottomGrid(i, j) = New Label()
-                With bottomGrid(i, j)
-                    .Location = New Point(i * 32 + 712, j * 32 + 300 + (32 * 10))
-                    .Width = 30
-                    .Height = 30
-                    .BackColor = Color.Black
-                    .Tag = i & "," & j
-                    .Name = "bottomGrid"
-                End With
-                Me.Controls.Add(bottomGrid(i, j))
-                AddHandler bottomGrid(i, j).Click, AddressOf labelsClickEvent
-            Next j
-        Next i
-    End Sub
-    Public Sub makeMidGrid()
-        For i = 0 To 5
-            For j = 0 To 5
-                midGrid(i, j) = New Label()
-                With midGrid(i, j)
-                    .Location = New Point(i * 32 + 712, j * 32 + 200 + (32 * 5))
-                    .Width = 30
-                    .Height = 30
-                    .BackColor = Color.Black
-                    .Tag = i & "," & j
-                    .Name = "midGrid"
-                End With
-                Me.Controls.Add(midGrid(i, j))
-                AddHandler midGrid(i, j).Click, AddressOf labelsClickEvent
-            Next j
-        Next i
-    End Sub
-    Public Sub makeTopGrid()
-        For i = 0 To 5
-            For j = 0 To 5
-                topGrid(i, j) = New Label()
-                With topGrid(i, j)
-                    .Location = New Point(i * 32 + 712, j * 32 + 100)
-                    .Width = 30
-                    .Height = 30
-                    .BackColor = Color.Black
-                    .Tag = i & "," & j
-                    .Name = "topGrid"
-                End With
-                Me.Controls.Add(topGrid(i, j))
-                AddHandler topGrid(i, j).Click, AddressOf labelsClickEvent
-            Next j
-        Next i
-    End Sub
-    Private Sub labelsEnterEvent(sender As Object, e As EventArgs)
-
-        If (sender.backColor = Color.Black) And sender.Name = "grid" And haveTetromino Then
-            sender.backColor = thisColor
-            Dim commaSpot As Integer = sender.tag.indexOf(",")
-            Dim thisColumn As Integer = sender.tag.subString(0, commaSpot)
-            Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
-            For i = 0 To 2
-                If thisColumn + xSpots(i) < 0 Or
-                   thisColumn + xSpots(i) > MaxColumn Or
-                   thisRow + ySpots(i) < 0 Or
-                   thisRow + ySpots(i) > MaxRow Then
-                    Exit For
-                End If
-                grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
-            Next
-
-        End If
-    End Sub
-    Private Sub labelsLeaveEvent(sender As Object, e As EventArgs)
-        If (sender.backColor = thisColor) And sender.Name = "grid" And haveTetromino Then
-            sender.backColor = Color.Black
-            Dim commaSpot As Integer = sender.tag.indexOf(",")
-            Dim thisColumn As Integer = sender.tag.subString(0, commaSpot)
-            Dim thisRow As Integer = sender.tag.subString(commaSpot + 1)
-            For i = 0 To 2
-                If thisColumn + xSpots(i) < 0 Or
-                   thisColumn + xSpots(i) > MaxColumn Or
-                   thisRow + ySpots(i) < 0 Or
-                   thisRow + ySpots(i) > MaxRow Then
-                    Exit For
-                End If
-                grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = Color.Black
-            Next
-        End If
-    End Sub
-    Private Sub labelsClickEvent(sender As Object, e As EventArgs)
-        Me.Text = sender.name
-        If haveTetromino Then
-            placeTetromino(sender, e)
-            'Exit Sub
-            Exit Sub
-        Else
-            If (sender.Name = "topGrid") Then
-                grabTetromino(sender, topGrid)
-            ElseIf (sender.Name = "midGrid") Then
-                Me.Text = "IN the mid"
-                grabTetromino(sender, midGrid)
-            ElseIf (sender.Name = "bottomGrid") Then
-                grabTetromino(sender, bottomGrid)
-            End If
-
-        End If
-
-        haveTetromino = True
-    End Sub
-    Public Sub makeGrid()
-
-        For i = 0 To MaxColumn
-            For j = 0 To MaxRow
-                grid(i, j) = New Label()
-                With grid(i, j)
-                    .Location = New Point(i * 32 + 20, j * 32 + 100)
-                    .Width = 30
-                    .Height = 30
-                    .BackColor = Color.Black
-                    .Tag = i & "," & j
-                    .Name = "grid"
-                End With
-                Me.Controls.Add(grid(i, j))
-                AddHandler grid(i, j).Click, AddressOf labelsClickEvent
-                AddHandler grid(i, j).MouseEnter, AddressOf labelsEnterEvent
-                AddHandler grid(i, j).MouseLeave, AddressOf labelsLeaveEvent
-            Next j
-        Next i
-    End Sub
-#End Region
-
     Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
-
-        makeGrid()
-        makeTopGrid()
-        makeMidGrid()
-        makeBottomGrid()
-        pickRandomTetro(topGrid)
-        pickRandomTetro(midGrid)
-        pickRandomTetro(bottomGrid)
-
+        startUp()
     End Sub
-
-
 End Class
