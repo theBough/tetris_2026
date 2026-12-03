@@ -64,9 +64,14 @@ Public Class Form1
         For i = 0 To 2
             grid(thisColumn + xSpots(i), thisRow + ySpots(i)).BackColor = thisColor
         Next
+        Dim loopStop As Integer = 0
+        If (thisRow + 2 >= MaxRow) Then
+            loopStop = MaxRow
+        Else
+            loopStop = thisRow + 2
+        End If
 
-
-        For j = thisRow - 2 To thisRow + 2
+        For j = thisRow - 2 To loopStop
             'Check that the row is inbounds
             If j < 0 Then
                 j = 0
